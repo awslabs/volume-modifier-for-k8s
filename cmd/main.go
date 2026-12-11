@@ -35,6 +35,8 @@ var (
 
 	showVersion = flag.Bool("version", false, "Show version")
 
+	acknowledgeDeprecation = flag.Bool("acknowledge-deprecation", false, "Acknowledge the deprecation of volume-modifier-for-k8s and allow it to start")
+
 	retryIntervalStart = flag.Duration("retry-interval-start", time.Second, "Initial retry interval of failed volume modification. It exponentially increases with each failure, up to retry-interval-max.")
 	retryIntervalMax   = flag.Duration("retry-interval-max", 5*time.Minute, "Maximum retry interval of failed volume modification.")
 
@@ -62,6 +64,9 @@ func main() {
 	if *showVersion {
 		fmt.Println(os.Args[0], version)
 		os.Exit(0)
+	}
+	if !*acknowledgeDeprecation {
+		klog.Exit("volume-modifier-for-k8s is deprecated and will receive no support/releases after January 31st: https://github.com/awslabs/volume-modifier-for-k8s/issues/46. Use VolumeAttributesClass to modify volumes. To acknowledge this deprecation and continue, pass --acknowledge-deprecation=true.")
 	}
 	klog.Infof("Version : %s", version)
 	klog.InfoS("Leader election must be enabled in the external-resizer CSI sidecar")
